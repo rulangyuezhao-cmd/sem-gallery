@@ -1,28 +1,65 @@
 <!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>SEM · Mask ranking lab</title>
-<style>body{background:#0d161f;color:#e6f0f7;font:16px/1.5 system-ui;margin:3% auto;width:94%;max-width:1440px}a,h2{color:#79e4cb}nav,section,article{background:#192834;padding:16px;border-radius:12px;margin:12px 0}button,select{background:#263e50;color:white;padding:8px;border:1px solid #48657a;border-radius:6px;margin:3px;cursor:pointer}#grid,.plots{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}canvas,img{width:100%;display:block}canvas{cursor:zoom-in}canvas:fullscreen{object-fit:contain;background:black}article{margin:0;padding:8px}table{width:100%;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;border-collapse:collapse}th,td{padding:8px;border-bottom:1px solid #395461}tbody tr:first-child{color:#79e4cb}section{overflow:auto}h2{font-size:20px}p{max-width:95ch}small{color:#b9cfdd}summary{cursor:pointer} @media(max-width:700px){#grid,.plots{grid-template-columns:1fr}body{font-size:14px}}#grid{grid-template-columns:repeat(5,minmax(220px,1fr));overflow-x:auto}#grid article{font-size:14px}#grid article:first-child{position:relative}#grid img:fullscreen{object-fit:contain;background:black}</style>
+<style>body{background:#0d161f;color:#e6f0f7;font:16px/1.5 system-ui;margin:3% auto;width:94%;max-width:1440px}a,h2{color:#79e4cb}nav,section,article{background:#192834;padding:16px;border-radius:12px;margin:12px 0}button,select{background:#263e50;color:white;padding:8px;border:1px solid #48657a;border-radius:6px;margin:3px;cursor:pointer}#grid,.plots{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}canvas,img{width:100%;display:block}canvas{cursor:zoom-in}canvas:fullscreen{object-fit:contain;background:black}article{margin:0;padding:8px}table{width:100%;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;border-collapse:collapse}th,td{padding:8px;border-bottom:1px solid #395461}tbody tr:first-child{color:#79e4cb}section{overflow:auto}h2{font-size:20px}p{max-width:95ch}small{color:#b9cfdd}summary{cursor:pointer} @media(max-width:700px){#grid,.plots{grid-template-columns:1fr}body{font-size:14px}}#grid{grid-template-columns:repeat(5,minmax(0,1fr))}#grid article{font-size:14px}#grid article:first-child{position:relative}#grid img:fullscreen{object-fit:contain;background:black}@media(max-width:900px){#grid{grid-template-columns:repeat(2,minmax(0,1fr))}#grid article:first-child{grid-column:1/-1}table{white-space:normal;font-size:12px;overflow-wrap:anywhere}td,th{padding:4px}section{padding:9px}}</style>
 <a href="./">← SEM gallery</a>　 /　 DATASET 3　 /　 169 FRAMES
-<h1>Which mask best follows the image?</h1>
-<nav><button id=prev>←</button><select id=pick aria-label="Frame"></select><button id=next>→</button>　<span id=meta></span>　<a href="scores.csv" download>Download 676 scores ↓</a><br>Inspect <span id=links></span><br>
-<label>Overlay <input type=range min=0 max=100 value=55 id=alpha></label>　<button id=raw>Raw</button><button id=blend>Overlay</button><button id=mask>Mask only</button>　<span style="color:#49eb92">● Lamella</span>　<span style="color:#ffc64a">● GIS</span>　<span style="color:#ff495b">● Crack / hole</span>　<span style="color:#54acff">● Vacuum</span>　● Background</nav>
+<h1>Which mask best follows the image?</h1><style>
+.eqBox{padding:14px;background:#112330;border:1px solid #395262;border-radius:12px;margin:10px 0;font:14px/1.5 system-ui;color:#c4d7e4}
+.eqLine{display:flex;align-items:center;flex-wrap:wrap;gap:9px;font-weight:650;font-size:17px;margin:6px 0}
+.eqLine label{color:var(--ink);display:flex;align-items:center;gap:5px}
+.eqLine input{width:3.1em;padding:5px 0;text-align:center;font:inherit;background:#0a1924;color:inherit;border:1px solid currentColor;border-radius:6px}
+.eqBox button{font-size:13px;margin:5px 5px 0 0;padding:5px 10px}
+.eqBox button:hover{border-color:#7ce4ce}
+.eqBox output{color:#fff;font-variant-numeric:tabular-nums}
+</style><div class=eqBox><small>WEIGHTS　/　100 POINTS</small><div class=eqLine><strong>Score =</strong> <label style="--ink:#8ebfff"><input inputmode=numeric maxlength=3 id=bdW value=50 aria-label="Boundary weight">% × Boundary</label> + <label style="--ink:#67e4c8"><input inputmode=numeric maxlength=3 id=vacW value=40 aria-label="Vacuum weight">% × Vacuum</label> + <label style="--ink:#ffc46b"><input inputmode=numeric maxlength=3 id=peerW value=10 aria-label="Peer Dice weight">% × Peer Dice</label></div>Enter whole percentages totalling 100. Each feature is scaled from 0 to 1 within the frame.<br><button id=applyEq>Apply weights</button><button id=baseEq>Reset 50 / 40 / 10</button><button id=customEq>35 / 40 / 25</button><output id=eqMsg aria-live=polite></output></div><button id=share>Copy this frame and weights</button> <small id=copied></small>
+<nav><button id=prev>←</button><select id=pick aria-label="Frame"></select><button id=next>→</button>　<span id=meta></span>　<a href="scores.csv" download>Download baseline scores ↓</a><br>Inspect <span id=links></span><br>
+<label>Overlay <input type=number min=0 max=100 value=55 id=alpha></label>　<button id=raw>Raw</button><button id=blend>Overlay</button><button id=mask>Mask only</button>　<span style="color:#49eb92">● Lamella</span>　<span style="color:#ffc64a">● GIS</span>　<span style="color:#ff495b">● Crack / hole</span>　<span style="color:#54acff">● Vacuum</span>　● Background</nav>
 <small id=status>Loading…</small><div id=grid></div>
-<section><h2>Blind score · 50% boundary + 40% vacuum + 10% peer Dice</h2>
-<table><thead><tr><th>Rank</th><th>Mask</th><th>Boundary /50</th><th>Vacuum /40</th><th>Peers /10</th><th>Total /100</th><th>Trial rank</th></tr></thead><tbody id=rank></tbody></table>
+<section><h2>Live ranking · <span id=winner></span></h2>
+<table><thead><tr><th>Rank</th><th>Mask</th><th>Boundary</th><th>Vacuum</th><th>Peers</th><th>Total /100</th><th>Baseline trial rank</th></tr></thead><tbody id=rank></tbody></table>
 <p>All four masks compete anonymously, including the proofread mask. Each feature gets zero for the lowest value and full points for the highest, with linear interpolation. A constant feature gives everyone zero. Compare points only within this frame. Zero can mean weakest of four even when most pixels agree.</p>
 <details open><summary>Where does the evidence come from?</summary>
-<p><b>Boundary</b> rewards brightness changes across predicted edges. <b>Vacuum</b> rewards consistent shades inside the predicted empty space. For example, 10, 10, 9, 11, 10 has a standard deviation of 0.63. Mixing in brighter material can increase the spread. A small patch can also look uniform while missing real vacuum. <b>Peer Dice</b> averages class overlap with the three other masks. Shared mistakes can score well.</p>
+<p><b>Boundary</b> rewards brightness changes across predicted edges. <b>Vacuum</b> rewards consistent shades inside the predicted empty space. See the raw intensity distribution below. Mixing in brighter material can increase the spread. A small patch can also look uniform while missing real vacuum. <b>Peer Dice</b> averages class overlap with the three other masks. Shared mistakes can score well.</p>
 <table><thead><tr><th>Mask</th><th>Lamella / GIS outlier</th><th>Supported / edge columns</th><th>Exposed columns</th><th>Local contrast surplus</th><th>Defect µm²</th></tr></thead><tbody id=extra></tbody></table>
-<p>Trial rank penalizes structural outliers and tests two bonuses when all candidates have comparable evidence. Look for a defect touching vacuum or thin GIS at the lower edge, and for a stronger intensity change across a defect than beside it. A dash means no eligible samples. These cues cannot prove when a crack formed.</p></details></section>
-<section><h2>How well does the ranking work?</h2><p>Across all 169 frames the proofread mask ranked first 109 times and in the top two 144 times. For the 30 annotated defect frames those counts were 22 and 26. The joint trial scored 109 and 145 overall. These are mask identification results, not milling success rates.</p>
+<p>Baseline trial rank penalizes structural outliers and tests two bonuses when all candidates have comparable evidence. Look for a defect touching vacuum or thin GIS at the lower edge, and for a stronger intensity change across a defect than beside it. A dash means no eligible samples. These cues cannot prove when a crack formed.</p></details></section>
+<section><h2>Fixed benchmark · 50 / 40 / 10</h2><p>Across all 169 frames the proofread mask ranked first 109 times and in the top two 144 times. For the 30 annotated defect frames those counts were 22 and 26. The joint trial scored 109 and 145 overall. These are mask identification results, not milling success rates.</p>
 <a href="workflow.svg"><img src="workflow.svg" alt="Blind ranking and offline validation workflow"></a>
 <p>Retrospective grouped check · 33/51 first and 44/51 top two. The 8-bit subset scored 33/43 and 40/43. The 16-bit subset scored <b>0/8 first and 4/8 top two</b>. Earlier exploration used all images, so independent testing is still needed.</p>
 <div class=plots><a href="rank.svg"><img src="rank.svg" alt="Ranking comparison"></a><a href="agreement.svg"><img src="agreement.svg" alt="Three model agreement by region"></a></div></section>
 <a href="https://zenodo.org/records/24786597">Dataset 3 · Berger and Darrow</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Contrast stretched previews and color overlays · <a href="2026.09.20.752565v1.full.pdf">Paper</a>
-<script>
+<section><h2>What the pixels show</h2><div id=physical></div><p>One detector value per pixel. Colours identify mask classes only. Select a region to compare the exact pixels each mask includes.</p><select id=region aria-label="Region"><option>Vacuum</option><option>Lamella</option><option>GIS</option><option>Defect</option><option>Background</option></select>
+<table><thead><tr><th>Mask</th><th>Pixels</th><th>Area %</th><th>Mean grey</th><th>SD</th><th>5th–95th</th><th>Detail</th><th>Centre x/y %</th></tr></thead><tbody id=measures></tbody></table>
+<p id=explain></p><small>SD measures spread in raw grey levels. The interval covers the middle 90%. Detail uses interior Laplacian variance after display scaling. Noise also raises it. Centre is measured from the left and top.</small><p><a href="pixel-stats.csv">Download all measurements</a> · <a href="histograms.csv.gz">Intensity counts</a></p><img src="vacuum.png" alt="Image 8 real grey levels inside two vacuum selections"></section>
+<script src="pixels.js"></script><script>
 const $=id=>document.getElementById(id),data={},ids=[],colors=[[159,168,182],[255,198,74],[73,235,146],[255,73,91],[84,172,255]];
 let current;
+
+let weight=(new URLSearchParams(location.search).get('w')||'50,40,10').split(',').map(Number)
+if(weight.length!==3||weight.some(x=>!Number.isInteger(x)||x<0)||weight.reduce((a,b)=>a+b)!==100)weight=[50,40,10]
+;['bdW','vacW','peerW'].forEach((k,j)=>$(k).value=weight[j])
+
+function setEq(v){
+ if(v.some(x=>!Number.isInteger(x)||x<0)||v.reduce((a,b)=>a+b,0)!==100){$('eqMsg').textContent=' Enter three whole percentages adding to 100.';return}
+ ['bdW','vacW','peerW'].forEach((k,j)=>$(k).value=v[j]);
+ $('eqMsg').textContent=' Applied · '+v.join(' / ');
+ weight=v;history.replaceState(null,'','?w='+v.join(',')+'#'+current);show()
+}
+$('applyEq').onclick=()=>setEq(['bdW','vacW','peerW'].map(k=>/^\d+$/.test($(k).value)?+$(k).value:NaN));
+$('baseEq').onclick=()=>setEq([50,40,10]);$('customEq').onclick=()=>setEq([35,40,25]);
+for(const k of ['bdW','vacW','peerW']){$(k).onkeydown=e=>{if(e.key==='Enter')$('applyEq').click()};$(k).oninput=()=>$('eqMsg').textContent=' Pending · press Apply weights'}
+
+$('share').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$('copied').textContent='Copied'}catch{$('copied').textContent=location.href}}
+function stats(){
+let [nm,bits,q]=PIX[current],r=$('region').value
+$('physical').textContent='1,536 × 1,024 · '+bits+' bit · '+nm+' nm/pixel · 13 pixels = '+(13*nm/1000).toFixed(3)+' µm'
+let v=q.filter(a=>a[1]==='Frame'||a[1]===r)
+$('measures').innerHTML=v.map(a=>'<tr>'+[a[0]==='-'?'Frame':a[0],a[2].toLocaleString(),a[3].toFixed(2),...(a[2]?[a[9].toFixed(2),a[10].toFixed(2),a[5]+'–'+a[7],a[13]?.toFixed(4)??'—',Math.round(a[14]*100)+' / '+Math.round(a[15]*100)]:['—','—','—','—','—'])].map(t=>'<td>'+t+'</td>').join('')+'</tr>').join('')
+$('explain').textContent='Display SD for '+r+' · '+v.slice(1).map(a=>a[0]+' '+(a[12]?.toFixed(5)??'absent')).join('   /   ')+(r==='Vacuum'?' · Lowest spread earns the most vacuum points. Check coverage too.':'')
+}
+$('region').onchange=stats
 function show(){
 current=ids.includes(location.hash.slice(1))?location.hash.slice(1):'img_0008';$('pick').value=current;
-let rows=data[current];$('meta').textContent=rows[0].bits+' bit · '+(ids.indexOf(current)+1)+' / '+ids.length;
+stats();let rows=data[current].map(a=>{let [boundary,vacuum,peer]=[a.boundary/50,a.vacuum/40,a.peer/10].map((x,j)=>x*weight[j]);return {...a,boundary,vacuum,peer,score:boundary+vacuum+peer}}).sort((a,b)=>b.score-a.score);
+for(let a of rows)a.rank=1+rows.filter(b=>b.score>a.score+1e-7).length
+let best=rows[0];$('winner').textContent=rows.filter(a=>a.rank===1).map(a=>a.label).join(' & ')+' · '+[best.boundary,best.vacuum,best.peer].map(x=>x.toFixed(2)).join(' + ')+' = '+best.score.toFixed(2);$('meta').textContent=rows[0].bits+' bit · '+(ids.indexOf(current)+1)+' / '+ids.length;
 $('status').textContent='Loading…';$('grid').innerHTML='<article><b>Raw SEM</b><img alt="Raw SEM" src="../stretch/'+current+'.png"></article>';$('grid').querySelector('img').onclick=e=>e.target.requestFullscreen();
 for(const r of rows){let a=document.createElement('article');a.innerHTML='<b>#'+r.rank+'　'+r.label+'　·　'+(+r.score).toFixed(2)+'</b><canvas id="c'+r.label+'"></canvas>';$('grid').append(a);a.lastChild.onclick=()=>a.lastChild.requestFullscreen()}
 for(const t of ['rank','extra'])$(t).innerHTML=rows.map(r=>'<tr>'+ (t==='rank'?[r.rank,r.label,...[r.boundary,r.vacuum,r.peer,r.score].map(x=>(+x).toFixed(2)),r.joint_rank]:[r.label,(+r.lam_flag?'yes':'no')+' / '+(+r.gis_flag?'yes':'no'),+r.edge_cols?r.supported_cols+' / '+r.edge_cols:'—',r.exposed_cols,+r.samples?(+r.local).toFixed(5):'—',(+r.defect_um2).toFixed(4)]).map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('');
@@ -31,7 +68,7 @@ async function receive(i,obj){
 try{let pic=async src=>{let im=new Image();im.src=src;await im.decode();return im};
 let [im,...layers]=await Promise.all([pic('../stretch/'+i+'.png'),...[...'ABCD'].map(k=>pic('data:image/png;base64,'+obj[k]))]);if(current!==i)return;
 layers.forEach((l,n)=>{let c=$('c'+'ABCD'[n]);c.width=l.width;c.height=l.height;c.base=im;c.layer=document.createElement('canvas');c.layer.width=c.width;c.layer.height=c.height;let g=c.layer.getContext('2d');g.drawImage(l,0,0);let d=g.getImageData(0,0,c.width,c.height);for(let j=0;j<d.data.length;j+=4){let v=d.data[j];d.data.set(colors[v],j);}g.putImageData(d,0,0)});
-fade();$('status').textContent='Raw + four ranked masks · Scroll across on smaller screens. Click a panel for full screen. Use Raw to check disputed edges.'}catch(e){$('status').textContent='Could not decode this frame.';console.error(e)}}
+fade();$('status').textContent='Raw + four ranked masks ·  Click a panel for full screen. Use Raw to check disputed edges.'}catch(e){$('status').textContent='Could not decode this frame.';console.error(e)}}
 function fade(){for(let c of document.querySelectorAll('canvas')){if(!c.base)continue;let g=c.getContext('2d');g.globalAlpha=1;g.drawImage(c.base,0,0,c.width,c.height);g.globalAlpha=$('alpha').value/100;g.drawImage(c.layer,0,0)}}
 $('alpha').oninput=fade;for(let [k,v] of [['raw',0],['blend',55],['mask',100]])$(k).onclick=()=>{$('alpha').value=v;fade()};
 fetch('scores.csv').then(r=>r.text()).then(s=>{let [head,...rows]=s.trim().split(/\r?\n/);for(let row of rows){let v=row.split(','),r=Object.fromEntries(head.split(',').map((k,j)=>[k,v[j]]));if(!data[r.image_id]){ids.push(r.image_id);data[r.image_id]=[];$('pick').add(new Option(r.image_id,r.image_id))}data[r.image_id].push(r)}

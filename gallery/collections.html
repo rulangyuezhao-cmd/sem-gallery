@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+
+<html><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Microscopy · Four collections</title>
+<style>
+body{background:#101820;color:#f0f5fa;font:16px system-ui;margin:auto;max-width:1140px;padding:18px}h1{margin:8px 0}p{color:#c6d4df}button,a{color:#90e4d1;border:1px solid #41565b;background:#1b2833;font:inherit;border-radius:7px;padding:9px;cursor:pointer}button.active{background:#93e9d5;color:#112731}nav,header{display:flex;flex-wrap:wrap;align-items:center;gap:9px}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}article{padding:12px;background:#1a2732;border-radius:10px}canvas{width:100%;display:block;margin:12px 0;background:black}input{accent-color:#77e6c7;vertical-align:middle}article input{width:100%}small{color:#a1bcca}h3{margin:0}footer{margin-top:20px;font-size:14px;color:#a7becf}
+</style>
+</head><body><small>MICROSCOPY &nbsp; / &nbsp; CHALLENGE 1.8</small><h1>Explore the image and its labels</h1><p><a href="index.html">SEM gallery</a> <a href="training-gallery/arctis.html">Arctis training split</a></p><nav id="tabs"></nav><p id="intro">Helios Hydra · SEM session 020 · 3072 × 2048 pixels</p>
+<header><label>Overlay <input id="opacity" type="range" min="0" max="100" value="55"></label><button id="toggle">Hide labels</button><button id="reset">Center</button><span id="key"><span style="color:#5af499">Lamella</span> · <span style="color:#ffca60">GIS</span> · <span style="color:#ff7766">Defect</span> · <span style="color:#72afff">Vacuum</span></span></header>
+<p id="help">Left is the image alone. Right is the same field with its supplied annotation.</p><main id="panels"><article><h3>Image <small></small></h3><canvas width="1536" height="1024"></canvas><input aria-label="slice" type="range" min="0" max="0" value="0" hidden=""></article><article><h3>Annotation <small></small></h3><canvas width="1536" height="1024"></canvas><input aria-label="slice" type="range" min="0" max="1023" value="512" hidden=""></article></main>
+<footer>Display previews use 1st–99th percentile scaling and reduced resolution. Slice numbers refer to the preview grid. Image and mask are sampled together. Voxel indices do not imply equal physical spacing. No detail is inferred between slices.</footer>
+<script src="cloud.js"></script><script>
+const sets={CryoET030:['1 · Vesicles','CryoET030 · Mouse hippocampus · 512 × 512 × 95 voxels','Synaptic vesicles'],WL011:['2 · Placenta','WL011 · Human placenta · 512 × 512 × 512 voxels','Villous tissue'],img_0015:['3 · Lamella','img_0015 · SEM challenge image · 1536 × 1024 pixels'],Hydra:['Training archive','Helios Hydra · SEM session 020 · 3072 × 2048 pixels']}
+let cache={},selected,views=[],visible=true
+function select(k){document.getElementById('cloudCard')?.remove();selected=k;for(let b of tabs.children)b.classList.toggle('active',b.dataset.id===k)
+intro.textContent=sets[k][1];panels.textContent='Loading…';views=[];if(cache[k])return build()
+let s=document.createElement('script');s.src=k+'-view.js';s.onerror=()=>{if(selected===k)fallback(k)};document.body.append(s)}
+function fallback(k){
+ const record={CryoET030:24830753,WL011:24831145,img_0015:24786597,Hydra:21804785}[k]
+ help.textContent='The saved page lacks the interactive preview data. Use the source archive for the full collection.'
+ key.textContent=''
+ panels.innerHTML='<p><a href="https://zenodo.org/records/'+record+'">Open '+sets[k][0]+' on Zenodo ↗</a></p>'
+ if(k==='img_0015'){
+ help.textContent='Dataset 3 · Candidate A over the SEM image. Adjust opacity or hide the labels. Berger and Darrow (2026), CC BY 4.0.'
+ panels.innerHTML+='<article style="position:relative;padding:0"><img style="width:100%" alt="SEM 0015" src="https://rulangyuezhao-cmd.github.io/sem-gallery/light/img_0015.jpg"><img id="maskA" style="position:absolute;inset:0;width:100%" alt="Candidate A" src="https://rulangyuezhao-cmd.github.io/sem-gallery/mini/img_0015A.png"></article>'
+ views=[()=>document.getElementById('maskA').style.opacity=visible?opacity.value/100:0];opacity.oninput()
+ }
+}
+function ready([k,shape,a,m]){const decode=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));cache[k]=[shape,decode(a),decode(m)];if(k===selected)build()}
+function build(){
+ document.getElementById('cloudCard')?.remove();panels.replaceChildren();views=[];let [[z,y,x],a,m]=cache[selected],vol=z>1
+ key.innerHTML=vol?'<span style="color:#54efbf">● '+sets[selected][2]+'</span>':'<span style="color:#5af499">Lamella</span> · <span style="color:#ffca60">GIS</span> · <span style="color:#ff7766">Defect</span> · <span style="color:#72afff">Vacuum</span>'
+ help.textContent=vol?'Drag a slider to move through the same volume from three directions. Colored pixels show the supplied reference.':'Left is the image alone. Right is the same field with its supplied annotation.'
+ for(let j=0;j<(vol?3:2);j++){
+ let w=j===2?y:x,h=j===0||!vol?y:z,n=[z,y,x][j],el=document.createElement('article');panels.append(el)
+ el.innerHTML='<h3>'+(vol?['XY · depth','XZ · row','YZ · column'][j]:['Image','Annotation'][j])+' <small></small></h3><canvas></canvas><input aria-label="slice" type=range min=0 max='+(n-1)+' value='+Math.floor(n/2)+(vol?'':' hidden')+'>'
+ const c=el.querySelector('canvas'),slider=el.querySelector('input');c.width=w;c.height=h;if(vol&&z===95&&j>0)c.style.aspectRatio="256 / 47.5"
+ let ctx=c.getContext('2d'),im=ctx.createImageData(w,h),p=im.data,colors=[[0,0,0],[255,181,41],[44,244,146],[255,50,50],[59,152,255]]
+ function paint(){let pos=+slider.value,f=visible?opacity.value/100:0
+ el.querySelector('small').textContent=vol?(pos+1)+' / '+n:''
+ for(let v=0,t=0;v<h;v++)for(let u=0;u<w;u++,t+=4){
+ let i=!vol?v*x+u:j===0?(pos*y+v)*x+u:j===1?(v*y+pos)*x+u:(v*y+u)*x+pos
+ let l=vol?((m[i>>3]>>(7-i%8))&1)*2:j?m[i]:0,b=a[i]
+ for(let ch=0;ch<3;ch++)p[t+ch]=l?b*(1-f)+colors[l][ch]*f:b;p[t+3]=255}
+ ctx.putImageData(im,0,0)}
+ slider.oninput=paint;views.push(paint);paint()}if(vol&&typeof cloud==="function")cloud(z,y,x,m)}
+opacity.oninput=()=>views.forEach(fn=>fn());toggle.onclick=()=>{visible=!visible;toggle.textContent=visible?'Hide labels':'Show labels';opacity.oninput()};reset.onclick=()=>{opacity.value=55;visible=true;toggle.textContent='Hide labels';if(cache[selected])build();else opacity.oninput()}
+for(let k in sets){let b=document.createElement('button');b.dataset.id=k;b.textContent=sets[k][0];b.onclick=()=>select(k);tabs.append(b)}
+select(sets[location.hash.slice(1)]?location.hash.slice(1):'img_0015')
+</script></body></html>

@@ -1,7 +1,16 @@
 <!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>SEM · Mask ranking lab</title>
 <style>body{background:#0d161f;color:#e6f0f7;font:16px/1.5 system-ui;margin:3% auto;width:94%;max-width:1440px}a,h2{color:#79e4cb}nav,section,article{background:#192834;padding:16px;border-radius:12px;margin:12px 0}button,select{background:#263e50;color:white;padding:8px;border:1px solid #48657a;border-radius:6px;margin:3px;cursor:pointer}#grid,.plots{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}canvas,img{width:100%;display:block}canvas{cursor:zoom-in}canvas:fullscreen{object-fit:contain;background:black}article{margin:0;padding:8px}table{width:100%;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;border-collapse:collapse}th,td{padding:8px;border-bottom:1px solid #395461}tbody tr:first-child{color:#79e4cb}section{overflow:auto}h2{font-size:20px}p{max-width:95ch}small{color:#b9cfdd}summary{cursor:pointer} @media(max-width:700px){#grid,.plots{grid-template-columns:1fr}body{font-size:14px}}#grid{grid-template-columns:repeat(5,minmax(0,1fr))}#grid article{font-size:14px}#grid article:first-child{position:relative}#grid img:fullscreen{object-fit:contain;background:black}@media(max-width:900px){#grid{grid-template-columns:repeat(2,minmax(0,1fr))}#grid article:first-child{grid-column:1/-1}table{white-space:normal;font-size:12px;overflow-wrap:anywhere}td,th{padding:4px}section{padding:9px}}</style>
 <a href="./">← SEM gallery</a>　 /　 DATASET 3　 /　 169 FRAMES
-<h1>Which mask best follows the image?</h1><style>
+<h1>Which mask best follows the image?</h1><section id="overall"><h2>Overall results · 169 frames · 10 grouped folds</h2>
+<strong style="font-size:1.35em">57.40% of frames had all four sources identified correctly</strong>
+<p>The experimental classifier missed at least one identity in 72 frames. Keep human review in the workflow.</p>
+<table><thead><tr><th>Outcome</th><th>Original</th><th>With geometry</th></tr></thead><tbody>
+<tr><td>All four identities correct</td><td>69/169 · 40.83%</td><td>97/169 · 57.40%</td></tr>
+<tr><td>Individual identity correct</td><td>432/676 · 63.91%</td><td>501/676 · 74.11%</td></tr>
+<tr><td>Human ranked first</td><td>109/169 · 64.50%</td><td>Unchanged</td></tr>
+<tr><td>Human in top two</td><td>144/169 · 85.21%</td><td>Unchanged</td></tr></tbody></table>
+<p>Identity prediction assigns one mask each to the human and three models. Adding area and edge features reduced human–Model 1 mix-ups from 50 to 20 and Model 1–Model 3 mix-ups from 65 to 57. Eight folds improved, one tied and one declined.</p>
+<small>Only identity prediction was trained across folds. Ranking results use the fixed 50/40/10 formula and stay fixed when you adjust the example below. These exploratory results reuse the development images. They measure neither pixel accuracy nor milling success.</small></section><style>
 .eqBox{padding:14px;background:#112330;border:1px solid #395262;border-radius:12px;margin:10px 0;font:14px/1.5 system-ui;color:#c4d7e4}
 .eqLine{display:flex;align-items:center;flex-wrap:wrap;gap:9px;font-weight:650;font-size:17px;margin:6px 0}
 .eqLine label{color:var(--ink);display:flex;align-items:center;gap:5px}

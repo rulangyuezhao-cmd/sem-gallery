@@ -1,0 +1,62 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Upper region · Boundary review</title>
+<style>
+body{background:#101519;color:#eef3f5;font:15px system-ui;max-width:1180px;margin:26px auto;padding:0 16px}a,b{color:#91ebd5}p{color:#c1ccd2;line-height:1.5}table{width:100%;border-spacing:5px}td,th{text-align:left}button,select{border:1px solid #364850;background:#1b282e;color:white;padding:9px;border-radius:6px;cursor:pointer;font:inherit}td button{width:100%;text-align:left;background:linear-gradient(90deg,#29544f var(--p),#1b282e var(--p))}button:hover,button.active{border-color:#8ff2d9}#cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}article{padding:10px;background:#1b282e;border-radius:7px;line-height:1.6}canvas{width:100%;display:block;cursor:crosshair}#frame{max-width:880px;margin:auto}#probe{min-height:24px;margin:8px 0;color:#efcf85}#nav{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:18px 0}small{color:#bccad0}@media(max-width:700px){#cards{grid-template-columns:1fr 1fr}td button{padding:4px;font-size:12px}}
+</style>
+<a href=index.html>← Gallery</a> &nbsp; <a href=upper-region.csv>Download 676 measurements</a>
+<h1>What fills the upper edge?</h1>
+<p>Each row covers 169 images. Select a count to inspect those cases. The top 10% of the frame is outlined in white.</p>
+<div style="overflow:auto"><table id=dist></table></div>
+<p>Lamella share = lamella pixels ÷ (lamella + vacuum pixels). Open ≤5% · Partial between 5% and 95% · Filled ≥95% · Neither means both counts are zero. Even a few pixels can give 100%.</p>
+<div id=nav><button onclick="filterRows()">All images</button><button onclick="filterRows(-2)">13 category disagreements</button><button onclick="step(-1)">←</button><select id=pick onchange="loadImage()"></select><button onclick="step(1)">→</button><span id=total></span></div>
+<div id=cards></div>
+<p>Choose a model to compare with the proofread mask. <b>Mint</b> marks the proofread outline, <span style="color:#ff9e63">orange</span> the model outline and white their overlap. Move over the image to read all four labels. Click to pin or release.</p>
+<select id=model onchange="render()"><option value=1>Model 2</option><option value=0>Model 1</option><option value=2>Model 3</option></select>
+<select id=cls onchange="render()"><option value=2>Lamella</option><option value=4>Vacuum</option><option value=1>GIS film</option><option value=3>Cracks & holes</option><option value=0>Background</option></select>
+<label><input type=checkbox id=hide onchange="render()">Raw only</label>
+<div id=probe></div><div id=frame><canvas id=cv></canvas></div>
+<script src=review.js></script><script src=upper.js></script><script>
+const sources=['Model 1','Model 2','Model 3','Proofread'],groups=['Open','Partial','Filled','Other'],ids=Object.keys(upper),order=[3,0,1,2],labels=['Background','GIS film','Lamella','Cracks & holes','Vacuum']
+dist.innerHTML='<tr><th>Source</th><th>Open</th><th>Partial</th><th>Filled</th><th>Neither</th></tr>'+order.map(j=>'<tr><th>'+sources[j]+'</th>'+groups.map((g,t)=>{let n=ids.filter(i=>upper[i][j][0]===g).length,p=(100*n/ids.length).toFixed(1);return '<td><button style="--p:'+p+'%" onclick="filterRows('+j+','+t+',this)" '+(!n?'disabled':'')+'>'+n+' · '+p+'%</button></td>'}).join('')+'</tr>').join('')
+let masks,raw,pinned=false,version=0
+const ctx=cv.getContext('2d')
+function filterRows(j=-1,t,el){
+ document.querySelectorAll('.active').forEach(b=>b.classList.remove('active'));el?.classList.add('active')
+ const list=ids.filter(i=>j===-1|| (j===-2?new Set(upper[i].map(m=>m[0])).size>1:upper[i][j][0]===groups[t]))
+ pick.replaceChildren(...list.map(i=>new Option(i,i)))
+ if(list.includes('img_0053'))pick.value='img_0053'
+ total.textContent=list.length+' images';loadImage()
+}
+function step(delta){pick.selectedIndex=(pick.selectedIndex+delta+pick.length)%pick.length;loadImage()}
+function loadImage(){
+ const i=pick.value;version++;masks=null;pinned=false;probe.textContent='Loading…';ctx.clearRect(0,0,cv.width,cv.height)
+ cards.innerHTML=order.map(j=>{const [g,q,l,v]=upper[i][j];return '<article><b>'+sources[j]+' · '+review[i][0][j]+'</b><br>'+(q===null?'Neither':g+' · '+(q*100).toFixed(2)+'%')+'<br><small>'+l.toLocaleString()+' lamella · '+v.toLocaleString()+' vacuum</small></article>'}).join('')
+ const s=document.createElement('script');s.src='layers/'+i+'.js';s.onload=()=>s.remove();document.body.append(s)
+}
+async function receive(i,enc){
+ if(i!==pick.value)return
+ const v=version
+ const imgs=await Promise.all(['native/'+i+'.png',...review[i][0].map(k=>'data:image/png;base64,'+enc[k])].map(async src=>{const im=new Image();im.src=src;await im.decode();return im}))
+ if(v!==version)return
+ raw=imgs.shift();const w=cv.width=raw.width,h=cv.height=raw.height
+ masks=imgs.map(im=>{ctx.drawImage(im,0,0);let arr=ctx.getImageData(0,0,w,h).data,m=new Uint8Array(w*h);for(let x=0;x<m.length;x++)m[x]=arr[x*4];return m})
+ probe.textContent='Move over a boundary to inspect its labels.';render()
+}
+function render(){
+ if(!masks)return
+ const w=cv.width,h=cv.height,c=+cls.value
+ ctx.drawImage(raw,0,0);if(hide.checked)return
+ const out=ctx.createImageData(w,h),a=out.data
+ function edge(m,x){return m[x]===c&&((x%w&&m[x-1]!==c)||(x%w<w-1&&m[x+1]!==c)||(x>=w&&m[x-w]!==c)||(x<m.length-w&&m[x+w]!==c))}
+ const m=masks[model.value],r=masks[3]
+ for(let x=0;x<w*h;x++){let u=edge(m,x),v=edge(r,x);if(u||v)a.set(u&&v?[255,255,255,255]:u?[255,135,45,255]:[55,255,189,255],4*x)}
+ const layer=document.createElement("canvas");layer.width=w;layer.height=h;layer.getContext("2d").putImageData(out,0,0);ctx.drawImage(layer,0,0);ctx.strokeStyle='white';ctx.setLineDash([9,7]);ctx.strokeRect(1,1,w-2,Math.floor(h/10)-1)
+}
+function inspect(e){
+ if(!masks||pinned)return
+ const b=cv.getBoundingClientRect(),x=Math.floor((e.clientX-b.left)*cv.width/b.width),y=Math.floor((e.clientY-b.top)*cv.height/b.height)
+ probe.textContent='('+x+', '+y+')   '+order.map(j=>sources[j]+' — '+labels[masks[j][y*cv.width+x]]).join('   ·   ')
+}
+cv.onpointermove=inspect;cv.onclick=e=>{inspect(e);pinned=!pinned}
+filterRows()
+</script>
+

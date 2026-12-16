@@ -1,0 +1,40 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>SEM · Mask ranking lab</title>
+<style>body{background:#0d161f;color:#e6f0f7;font:16px/1.5 system-ui;margin:3% auto;width:94%;max-width:1440px}a,h2{color:#79e4cb}nav,section,article{background:#192834;padding:16px;border-radius:12px;margin:12px 0}button,select{background:#263e50;color:white;padding:8px;border:1px solid #48657a;border-radius:6px;margin:3px;cursor:pointer}#grid,.plots{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}canvas,img{width:100%;display:block}canvas{cursor:zoom-in}canvas:fullscreen{object-fit:contain;background:black}article{margin:0;padding:8px}table{width:100%;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;border-collapse:collapse}th,td{padding:8px;border-bottom:1px solid #395461}tbody tr:first-child{color:#79e4cb}section{overflow:auto}h2{font-size:20px}p{max-width:95ch}small{color:#b9cfdd}summary{cursor:pointer} @media(max-width:700px){#grid,.plots{grid-template-columns:1fr}body{font-size:14px}}</style>
+<a href="./">← SEM gallery</a>　 /　 DATASET 3　 /　 169 FRAMES
+<h1>Which mask best follows the image?</h1>
+<nav><button id=prev>←</button><select id=pick aria-label="Frame"></select><button id=next>→</button>　<span id=meta></span>　<a href="scores.csv" download>Download 676 scores ↓</a><br>Inspect <span id=links></span><br>
+<label>Overlay <input type=range min=0 max=100 value=55 id=alpha></label>　<button id=raw>Raw</button><button id=blend>Overlay</button><button id=mask>Mask only</button>　<span style="color:#49eb92">● Lamella</span>　<span style="color:#ffc64a">● GIS</span>　<span style="color:#ff495b">● Crack / hole</span>　<span style="color:#54acff">● Vacuum</span>　● Background</nav>
+<small id=status>Loading…</small><div id=grid></div>
+<section><h2>Blind score · 50% boundary + 40% vacuum + 10% peer Dice</h2>
+<table><thead><tr><th>Rank</th><th>Mask</th><th>Boundary /50</th><th>Vacuum /40</th><th>Peers /10</th><th>Total /100</th><th>Trial rank</th></tr></thead><tbody id=rank></tbody></table>
+<p>All four masks compete anonymously, including the proofread mask. Each feature gets zero for the lowest value and full points for the highest, with linear interpolation. A constant feature gives everyone zero. Compare points only within this frame. Zero can mean weakest of four even when most pixels agree.</p>
+<details open><summary>Where does the evidence come from?</summary>
+<p><b>Boundary</b> rewards brightness changes across predicted edges. <b>Vacuum</b> rewards consistent shades inside the predicted empty space. For example, 10, 10, 9, 11, 10 has a standard deviation of 0.63. Mixing in brighter material can increase the spread. A small patch can also look uniform while missing real vacuum. <b>Peer Dice</b> averages class overlap with the three other masks. Shared mistakes can score well.</p>
+<table><thead><tr><th>Mask</th><th>Lamella / GIS outlier</th><th>Supported / edge columns</th><th>Exposed columns</th><th>Local contrast surplus</th><th>Defect µm²</th></tr></thead><tbody id=extra></tbody></table>
+<p>Trial rank penalizes structural outliers and tests two bonuses when all candidates have comparable evidence. Look for a defect touching vacuum or thin GIS at the lower edge, and for a stronger intensity change across a defect than beside it. A dash means no eligible samples. These cues cannot prove when a crack formed.</p></details></section>
+<section><h2>How well does the ranking work?</h2><p>Across all 169 frames the proofread mask ranked first 109 times and in the top two 144 times. For the 30 annotated defect frames those counts were 22 and 26. The joint trial scored 109 and 145 overall. These are mask identification results, not milling success rates.</p>
+<a href="workflow.svg"><img src="workflow.svg" alt="Blind ranking and offline validation workflow"></a>
+<p>Retrospective grouped check · 33/51 first and 44/51 top two. The 8-bit subset scored 33/43 and 40/43. The 16-bit subset scored <b>0/8 first and 4/8 top two</b>. Earlier exploration used all images, so independent testing is still needed.</p>
+<div class=plots><a href="rank.svg"><img src="rank.svg" alt="Ranking comparison"></a><a href="agreement.svg"><img src="agreement.svg" alt="Three model agreement by region"></a></div></section>
+<a href="https://zenodo.org/records/24786597">Dataset 3 · Berger and Darrow</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Contrast stretched previews and color overlays · <a href="2026.09.20.752565v1.full.pdf">Paper</a>
+<script>
+const $=id=>document.getElementById(id),data={},ids=[],colors=[[159,168,182],[255,198,74],[73,235,146],[255,73,91],[84,172,255]];
+let current;
+function show(){
+current=ids.includes(location.hash.slice(1))?location.hash.slice(1):'img_0008';$('pick').value=current;
+let rows=data[current];$('meta').textContent=rows[0].bits+' bit · '+(ids.indexOf(current)+1)+' / '+ids.length;
+$('status').textContent='Loading…';$('grid').innerHTML='';
+for(const r of rows){let a=document.createElement('article');a.innerHTML='<b>#'+r.rank+'　'+r.label+'　·　'+(+r.score).toFixed(2)+'</b><canvas id="c'+r.label+'"></canvas>';$('grid').append(a);a.lastChild.onclick=()=>a.lastChild.requestFullscreen()}
+for(const t of ['rank','extra'])$(t).innerHTML=rows.map(r=>'<tr>'+ (t==='rank'?[r.rank,r.label,...[r.boundary,r.vacuum,r.peer,r.score].map(x=>(+x).toFixed(2)),r.joint_rank]:[r.label,(+r.lam_flag?'yes':'no')+' / '+(+r.gis_flag?'yes':'no'),+r.edge_cols?r.supported_cols+' / '+r.edge_cols:'—',r.exposed_cols,+r.samples?(+r.local).toFixed(5):'—',(+r.defect_um2).toFixed(4)]).map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('');
+let s=document.createElement('script');s.src='../layers/'+current+'.js';s.onload=()=>s.remove();s.onerror=()=>{$('status').textContent='Missing layer file'};document.body.append(s)}
+async function receive(i,obj){
+try{let pic=async src=>{let im=new Image();im.src=src;await im.decode();return im};
+let [im,...layers]=await Promise.all([pic('../stretch/'+i+'.png'),...[...'ABCD'].map(k=>pic('data:image/png;base64,'+obj[k]))]);if(current!==i)return;
+layers.forEach((l,n)=>{let c=$('c'+'ABCD'[n]);c.width=l.width;c.height=l.height;c.base=im;c.layer=document.createElement('canvas');c.layer.width=c.width;c.layer.height=c.height;let g=c.layer.getContext('2d');g.drawImage(l,0,0);let d=g.getImageData(0,0,c.width,c.height);for(let j=0;j<d.data.length;j+=4){let v=d.data[j];d.data.set(colors[v],j);}g.putImageData(d,0,0)});
+fade();$('status').textContent='Click a panel for full screen. Use Raw to check disputed edges.'}catch(e){$('status').textContent='Could not decode this frame.';console.error(e)}}
+function fade(){for(let c of document.querySelectorAll('canvas')){if(!c.base)continue;let g=c.getContext('2d');g.globalAlpha=1;g.drawImage(c.base,0,0,c.width,c.height);g.globalAlpha=$('alpha').value/100;g.drawImage(c.layer,0,0)}}
+$('alpha').oninput=fade;for(let [k,v] of [['raw',0],['blend',55],['mask',100]])$(k).onclick=()=>{$('alpha').value=v;fade()};
+fetch('scores.csv').then(r=>r.text()).then(s=>{let [head,...rows]=s.trim().split(/\r?\n/);for(let row of rows){let v=row.split(','),r=Object.fromEntries(head.split(',').map((k,j)=>[k,v[j]]));if(!data[r.image_id]){ids.push(r.image_id);data[r.image_id]=[];$('pick').add(new Option(r.image_id,r.image_id))}data[r.image_id].push(r)}
+$('links').innerHTML=['0008','0015','0037','0066','0067','0096','0100','0112','0120'].map(n=>'<a href="#img_'+n+'">'+n+'</a>').join(' · ');
+$('pick').onchange=()=>location.hash=$('pick').value;for(let [k,d] of [['prev',-1],['next',1]])$(k).onclick=()=>location.hash=ids[(ids.indexOf(current)+ids.length+d)%ids.length];onhashchange=show;show()})
+</script></html>

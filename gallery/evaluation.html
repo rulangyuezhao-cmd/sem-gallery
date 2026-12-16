@@ -21,7 +21,25 @@
 </style><div class=eqBox><small>WEIGHTS　/　100 POINTS</small><div class=eqLine><strong>Score =</strong> <label style="--ink:#8ebfff"><input inputmode=numeric maxlength=3 id=bdW value=50 aria-label="Boundary weight">% × Boundary</label> + <label style="--ink:#67e4c8"><input inputmode=numeric maxlength=3 id=vacW value=40 aria-label="Vacuum weight">% × Vacuum</label> + <label style="--ink:#ffc46b"><input inputmode=numeric maxlength=3 id=peerW value=10 aria-label="Peer Dice weight">% × Peer Dice</label></div>Enter whole percentages totalling 100. Each feature is scaled from 0 to 1 within the frame.<br><button id=applyEq>Apply weights</button><button id=baseEq>Reset 50 / 40 / 10</button><button id=customEq>35 / 40 / 25</button><output id=eqMsg aria-live=polite></output></div><button id=share>Copy this frame and weights</button> <small id=copied></small>
 <nav><button id=prev>←</button><select id=pick aria-label="Frame"></select><button id=next>→</button>　<span id=meta></span>　<a href="scores.csv" download>Download baseline scores ↓</a><br>Inspect <span id=links></span><br>
 <label>Overlay <input type=number min=0 max=100 value=55 id=alpha></label>　<button id=raw>Raw</button><button id=blend>Overlay</button><button id=mask>Mask only</button>　<span style="color:#49eb92">● Lamella</span>　<span style="color:#ffc64a">● GIS</span>　<span style="color:#ff495b">● Crack / hole</span>　<span style="color:#54acff">● Vacuum</span>　● Background</nav>
+<div id=scalePanel><label>Boundary sampling <select id=distance><option value=fixed>Fixed · 5 and 13 pixels</option><option value=scaled>Physical · 130 and 339 nm</option></select></label> <span id=scaleText></span><div id=privateInfo></div></div>
 <small id=status>Loading…</small><div id=grid></div>
+<div class=zoomTools><b>Same spot · all five views</b> <button id=outZ aria-label="Zoom out">−</button><strong id=mag></strong><button id=inZ aria-label="Zoom in">+</button> <button id=hot>Most disagreement</button><button id=middle>Centre</button> <span id=coords></span></div>
+<small>Click any full view to move the crop. Click a detail to recenter it, or use the mouse wheel over a detail to zoom. The initial target is the 64 × 64 tile with the most disagreement. It may not explain the whole score change.</small>
+<div id=detailsGrid></div>
+<style>
+#scalePanel,.zoomTools{background:#142833;border:1px solid #355364;padding:9px 12px;border-radius:10px;margin:10px 0}
+#detailsGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:8px 0}
+#detailsGrid article{border-top:2px solid #69e4ca;color:#9aebd9;font-size:14px}
+#detailsGrid canvas{cursor:crosshair;image-rendering:pixelated}
+#grid article{position:relative}#grid img,#grid canvas{cursor:crosshair}
+.marker{position:absolute;border:2px solid #75ffe2;box-shadow:0 0 0 1px #14222b;pointer-events:none;box-sizing:border-box}
+#coords,#scaleText{font-size:14px;color:#acd5da}
+@media(max-width:900px){#detailsGrid{grid-template-columns:repeat(2,minmax(0,1fr))}#detailsGrid article:first-child{grid-column:1/-1}}
+</style>
+<section><h2>Fixed vs physical sampling · 50 / 40 / 10</h2><p>Across 169 frames, correct first picks fell from <b>109 to 108</b>. Two-choice successes fell from <b>144 to 140</b>. Only 20 frames changed sampling offsets after rounding.</p><p id=scaleSummary></p>
+<table><thead><tr><th>Mask</th><th>Near contrast</th><th>Far contrast</th><th>Boundary points</th><th>Total score</th><th>Rank</th></tr></thead><tbody id=delta></tbody></table>
+<p>Each arrow goes from fixed pixels to physical sampling. The experiment changes the two outer contrast distances only. The table uses baseline weights even when the live formula is edited. A different leading mask alone cannot tell us which method is correct.</p>
+<a href="../scale.csv">All 676 comparisons ↓</a> · <a href="scale-report.html?v=scale1">Experiment results and workflow</a></section>
 <section><h2>Live ranking · <span id=winner></span></h2>
 <table><thead><tr><th>Rank</th><th>Mask</th><th>Boundary</th><th>Vacuum</th><th>Peers</th><th>Total /100</th><th>Baseline trial rank</th></tr></thead><tbody id=rank></tbody></table>
 <p>All four masks compete anonymously, including the proofread mask. Each feature gets zero for the lowest value and full points for the highest, with linear interpolation. A constant feature gives everyone zero. Compare points only within this frame. Zero can mean weakest of four even when most pixels agree.</p>
@@ -36,8 +54,8 @@
 <a href="https://zenodo.org/records/24786597">Dataset 3 · Berger and Darrow</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Contrast stretched previews and color overlays · <a href="2026.09.20.752565v1.full.pdf">Paper</a>
 <section><h2>What the pixels show</h2><div id=physical></div><p>One detector value per pixel. Colours identify mask classes only. Select a region to compare the exact pixels each mask includes.</p><select id=region aria-label="Region"><option>Vacuum</option><option>Lamella</option><option>GIS</option><option>Defect</option><option>Background</option></select>
 <table><thead><tr><th>Mask</th><th>Pixels</th><th>Area %</th><th>Mean grey</th><th>SD</th><th>5th–95th</th><th>Detail</th><th>Centre x/y %</th></tr></thead><tbody id=measures></tbody></table>
-<p id=explain></p><small>SD measures spread in raw grey levels. The interval covers the middle 90%. Detail uses interior Laplacian variance after display scaling. Noise also raises it. Centre is measured from the left and top.</small><p><a href="pixel-stats.csv">Download all measurements</a> · <a href="histograms.csv.gz">Intensity counts</a></p><img src="vacuum.png" alt="Image 8 real grey levels inside two vacuum selections"></section>
-<script src="pixels.js"></script><script>
+<p id=explain></p><small>SD measures spread in raw grey levels. The interval covers the middle 90%. Detail uses interior Laplacian variance after display scaling. Noise also raises it. Centre is measured from the left and top.</small><p><a href="pixel-stats.csv">Download all measurements</a> · <a href="histograms.csv.gz">Intensity counts</a></p><p>Two circles mark example pixels, not cracks. Mint shows agreement on vacuum. Orange shows disagreement about vacuum.</p><img src="vacuum.png?v=2" alt="Image 8 real grey levels inside two vacuum selections"></section>
+<script src="scale-data.js?v=scale1"></script><script src="pixels.js"></script><script>
 const $=id=>document.getElementById(id),data={},ids=[],colors=[[159,168,182],[255,198,74],[73,235,146],[255,73,91],[84,172,255]];
 let current;
 
@@ -49,7 +67,7 @@ function setEq(v){
  if(v.some(x=>!Number.isInteger(x)||x<0)||v.reduce((a,b)=>a+b,0)!==100){$('eqMsg').textContent=' Enter three whole percentages adding to 100.';return}
  ['bdW','vacW','peerW'].forEach((k,j)=>$(k).value=v[j]);
  $('eqMsg').textContent=' Applied · '+v.join(' / ');
- weight=v;history.replaceState(null,'','?w='+v.join(',')+'#'+current);show()
+ weight=v;saveLink();show()
 }
 $('applyEq').onclick=()=>setEq(['bdW','vacW','peerW'].map(k=>/^\d+$/.test($(k).value)?+$(k).value:NaN));
 $('baseEq').onclick=()=>setEq([50,40,10]);$('customEq').onclick=()=>setEq([35,40,25]);
@@ -64,9 +82,65 @@ $('measures').innerHTML=v.map(a=>'<tr>'+[a[0]==='-'?'Frame':a[0],a[2].toLocaleSt
 $('explain').textContent='Display SD for '+r+' · '+v.slice(1).map(a=>a[0]+' '+(a[12]?.toFixed(5)??'absent')).join('   /   ')+(r==='Vacuum'?' · Lowest spread earns the most vacuum points. Check coverage too.':'')
 }
 $('region').onchange=stats
+
+const param=new URLSearchParams(location.search)
+$('distance').value=param.get('scale')==='scaled'?'scaled':'fixed'
+$('distance').onchange=()=>{saveLink();show()}
+let zoom=6,cx=768,cy=512,lastFrame='',sources=[]
+function saveLink(){
+ let url=new URL(location.href)
+ url.searchParams.set('w',weight.join(','));url.searchParams.set('scale',$('distance').value)
+ url.hash=current;history.replaceState(null,'',url);$('copied').textContent=''
+}
+function compareScale(){
+ const m=SCALE[current],r=Object.values(m),first=r[0]
+ const rank=(a,k)=>1+r.filter(b=>b[k]>a[k]+1e-7).length
+ const lead=k=>r.filter(a=>rank(a,k)===1).map(a=>a.slot).join(' & ')
+ $('scaleText').textContent=first.nm+' nm/px · 5 / 13 px → '+first.near+' / '+first.far+' px'
+ $('scaleSummary').textContent='First pick '+lead('fixedScore')+' → '+lead('scaledScore')+' · '+(first.near===5&&first.far===13?'Same rounded distances.':'Different physical reach at this pixel pitch.')
+ $('delta').innerHTML=r.map(a=>'<tr>'+[a.slot,...['Near','Far','B','Score'].map((key,i)=>['fixed','scaled'].map(p=>a[p+key].toFixed(i<2?4:2)).join(' → ')),rank(a,'fixedScore')+' → '+rank(a,'scaledScore')].map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')
+ if(lastFrame!==current){lastFrame=current;zoom=6;cx=first.x;cy=first.y}
+ sources=[];$('detailsGrid').replaceChildren()
+ if(window.onReview)window.onReview(current)
+}
+function drawDetail(){
+ let w=1536/zoom,h=1024/zoom
+ cx=Math.max(w/2,Math.min(1536-w/2,cx));cy=Math.max(h/2,Math.min(1024-h/2,cy))
+ $('mag').textContent=zoom+'×';$('coords').textContent='x '+Math.round(cx)+' · y '+Math.round(cy)+' · '+Math.round(w)+' × '+Math.round(h)+' px'
+ $('outZ').disabled=zoom<=2;$('inZ').disabled=zoom>=48
+ for(const [src,dst,box] of sources){if(src.tagName==='IMG'&&!src.naturalWidth)continue;
+  const g=dst.getContext('2d');g.imageSmoothingEnabled=false
+  g.drawImage(src,cx-w/2,cy-h/2,w,h,0,0,dst.width,dst.height)
+  Object.assign(box.style,{left:src.offsetLeft+src.clientWidth*(cx-w/2)/1536+'px',top:src.offsetTop+src.clientHeight*(cy-h/2)/1024+'px',width:src.clientWidth/zoom+'px',height:src.clientHeight/zoom+'px'})
+ }
+}
+function changeZoom(dir){zoom=[2,3,6,12,24,48][Math.min(5,Math.max(0,[2,3,6,12,24,48].indexOf(zoom)+dir))];drawDetail()}
+$('inZ').onclick=()=>changeZoom(1);$('outZ').onclick=()=>changeZoom(-1)
+$('hot').onclick=()=>{let a=SCALE[current].A;cx=a.x;cy=a.y;zoom=6;drawDetail()}
+$('middle').onclick=()=>{cx=768;cy=512;drawDetail()}
+window.addEventListener('resize',drawDetail)
+function setupDetails(im){
+ $('detailsGrid').replaceChildren();sources=[]
+ for(let src of $('grid').querySelectorAll('img,canvas')){
+  let el=document.createElement('article'),dst=document.createElement('canvas'),box=document.createElement('span')
+  el.textContent=src.id?'Mask '+src.id.slice(1):'Raw SEM'
+  dst.width=768;dst.height=512;el.append(dst);$('detailsGrid').append(el)
+  box.className='marker';src.parentNode.querySelector('.marker')?.remove();src.parentNode.append(box)
+  sources.push([src,dst,box])
+  if(!src.id){src.onload=drawDetail}
+  for(let node of [src,dst])node.onclick=e=>{
+   const r=node.getBoundingClientRect(),u=(e.clientX-r.left)/r.width,v=(e.clientY-r.top)/r.height
+   if(node===src){cx=u*1536;cy=v*1024}else{cx+=(u-.5)*1536/zoom;cy+=(v-.5)*1024/zoom}
+   drawDetail()
+  }
+  dst.onwheel=e=>{e.preventDefault();changeZoom(-e.deltaY)}
+  src.ondblclick=()=>src.requestFullscreen()
+ }
+ drawDetail()
+}
 function show(){
 current=ids.includes(location.hash.slice(1))?location.hash.slice(1):'img_0008';$('pick').value=current;
-stats();let rows=data[current].map(a=>{let [boundary,vacuum,peer]=[a.boundary/50,a.vacuum/40,a.peer/10].map((x,j)=>x*weight[j]);return {...a,boundary,vacuum,peer,score:boundary+vacuum+peer}}).sort((a,b)=>b.score-a.score);
+stats();compareScale();let rows=data[current].map(a=>{let [boundary,vacuum,peer]=[SCALE[current][a.label][$('distance').value+'B']/50,a.vacuum/40,a.peer/10].map((x,j)=>x*weight[j]);return {...a,boundary,vacuum,peer,score:boundary+vacuum+peer}}).sort((a,b)=>b.score-a.score);
 for(let a of rows)a.rank=1+rows.filter(b=>b.score>a.score+1e-7).length
 let best=rows[0];$('winner').textContent=rows.filter(a=>a.rank===1).map(a=>a.label).join(' & ')+' · '+[best.boundary,best.vacuum,best.peer].map(x=>x.toFixed(2)).join(' + ')+' = '+best.score.toFixed(2);$('meta').textContent=rows[0].bits+' bit · '+(ids.indexOf(current)+1)+' / '+ids.length;
 $('status').textContent='Loading…';$('grid').innerHTML='<article><b>Raw SEM</b><img alt="Raw SEM" src="../stretch/'+current+'.png"></article>';$('grid').querySelector('img').onclick=e=>e.target.requestFullscreen();
@@ -77,8 +151,8 @@ async function receive(i,obj){
 try{let pic=async src=>{let im=new Image();im.src=src;await im.decode();return im};
 let [im,...layers]=await Promise.all([pic('../stretch/'+i+'.png'),...[...'ABCD'].map(k=>pic('data:image/png;base64,'+obj[k]))]);if(current!==i)return;
 layers.forEach((l,n)=>{let c=$('c'+'ABCD'[n]);c.width=l.width;c.height=l.height;c.base=im;c.layer=document.createElement('canvas');c.layer.width=c.width;c.layer.height=c.height;let g=c.layer.getContext('2d');g.drawImage(l,0,0);let d=g.getImageData(0,0,c.width,c.height);for(let j=0;j<d.data.length;j+=4){let v=d.data[j];d.data.set(colors[v],j);}g.putImageData(d,0,0)});
-fade();$('status').textContent='Raw + four ranked masks ·  Click a panel for full screen. Use Raw to check disputed edges.'}catch(e){$('status').textContent='Could not decode this frame.';console.error(e)}}
-function fade(){for(let c of document.querySelectorAll('canvas')){if(!c.base)continue;let g=c.getContext('2d');g.globalAlpha=1;g.drawImage(c.base,0,0,c.width,c.height);g.globalAlpha=$('alpha').value/100;g.drawImage(c.layer,0,0)}}
+fade();setupDetails(im);$('status').textContent='Raw + four ranked masks ·  Double-click a panel for full screen. Use Raw to check disputed edges.'}catch(e){$('status').textContent='Could not decode this frame.';console.error(e)}}
+function fade(){for(let c of document.querySelectorAll('canvas')){if(!c.base)continue;let g=c.getContext('2d');g.globalAlpha=1;g.drawImage(c.base,0,0,c.width,c.height);g.globalAlpha=$('alpha').value/100;g.drawImage(c.layer,0,0)}drawDetail()}
 $('alpha').oninput=fade;for(let [k,v] of [['raw',0],['blend',55],['mask',100]])$(k).onclick=()=>{$('alpha').value=v;fade()};
 fetch('scores.csv').then(r=>r.text()).then(s=>{let [head,...rows]=s.trim().split(/\r?\n/);for(let row of rows){let v=row.split(','),r=Object.fromEntries(head.split(',').map((k,j)=>[k,v[j]]));if(!data[r.image_id]){ids.push(r.image_id);data[r.image_id]=[];$('pick').add(new Option(r.image_id,r.image_id))}data[r.image_id].push(r)}
 $('links').innerHTML=['0008','0015','0037','0066','0067','0096','0100','0112','0120'].map(n=>'<a href="#img_'+n+'">'+n+'</a>').join(' · ');

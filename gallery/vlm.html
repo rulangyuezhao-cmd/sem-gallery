@@ -1,0 +1,34 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Codex visual review · SEM model selection</title>
+<style>
+*{box-sizing:border-box}body{background:#0b1622;color:#e4edf6;font:16px/1.55 system-ui;margin:3% auto;padding:0 4%;max-width:1120px;font-variant-numeric:tabular-nums}a,strong,summary{color:#7fe6cf}small{color:#adc4da}h1,h2{line-height:1.15}h1{font-size:clamp(30px,5vw,52px)}section,details{padding:18px;background:#16283a;margin:18px 0;border-radius:13px;overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap}td,th{padding:9px;text-align:right;border-bottom:1px solid #34506a}td:first-child,th:first-child{text-align:left}.bar{height:9px;border-radius:6px;background:#334b61;margin:6px 0 15px}.bar i{display:block;height:100%;background:#79dfc7;border-radius:6px}.note{border-left:4px solid #ffc07c;padding-left:14px}summary{cursor:pointer}li{margin:8px 0}</style>
+<nav><a href="index.html">SEM dashboard</a>　 /　 <a href="results.html">Source identification</a></nav>
+<p><small>DATASET 3　 /　 169 SEM FRAMES　 /　 THREE MODEL CANDIDATES</small></p>
+<h1>Can Codex pick the best mask by eye?</h1>
+<p>Codex selected the highest-IoU model in <strong>81 of 169 frames</strong>. The training-free rule selected it in 90 and the trained selector in 108. The visual review was most useful for describing visible mistakes and identifying questions for a reviewer.</p>
+<p class="note"><strong>Masked review with prior exposure.</strong> Human masks, source names, image IDs and scores were hidden during this pass. The same Codex conversation had already included some examples, scores and reference information. This exploratory run cannot establish independent blind performance.</p>
+<section><h2>Best model selected</h2>
+Codex visual review · 81/169 · 47.93%<div class=bar><i style="width:47.93%;background:#ffbd79"></i></div>
+Missing-region rule · 90/169 · 53.25%<div class=bar><i style="width:53.25%"></i></div>
+Trained quality selector · 108/169 · 63.91%<div class=bar><i style="width:63.91%"></i></div>
+<table><tr><th>Method</th><th>Mean IoU</th><th>Mean loss (pp)</th><th>Within 1 pp</th><th>Loss &gt;5 pp</th></tr>
+<tr><td>Codex visual review</td><td>96.05%</td><td>1.40</td><td>132</td><td>10</td></tr>
+<tr><td>Missing-region rule</td><td>96.49%</td><td>0.96</td><td>153</td><td>9</td></tr>
+<tr><td>Trained selector</td><td>97.06%</td><td>0.38</td><td>161</td><td>3</td></tr>
+<tr><td>Best available per frame</td><td>97.44%</td><td>0</td><td>169</td><td>0</td></tr></table>
+<p>Loss is the gap in percentage points between the chosen and highest available mean IoU. A high mean IoU can coexist with frequent ranking errors when several masks have similar scores.</p></section>
+<h2>Where visual review helped and failed</h2>
+<p>Codex chose a better mask than the trained selector in 25 frames, a worse one in 58 and the same one in 86. Against the training-free rule those counts were 41, 61 and 67.</p>
+<ul><li>In one frame a broad triangular opening continued above a narrow slit. The visual choice preserved more of the wedge and scored 93.18% versus 86.05% for the trained choice.</li>
+<li>In another frame the reviewer correctly spotted a large missing section but picked the wrong remaining candidate. A continuous-looking outline was insufficient. The visual choice scored 74.60% versus 97.01% for the best candidate.</li>
+<li>Six of ten visual losses over five points occurred in frames where the models disagreed about defect presence. A tiny false positive can introduce an extra class with zero IoU. A 198-pixel-wide preview can conceal such errors.</li></ul>
+<p>Of 104 selections marked “close call” before scoring, 37 were exact. Of the other 65, 44 were exact. These informal notes were not calibrated confidence scores.</p>
+<section><h2>Method</h2><ol>
+<li>Use the released source key to separate the three model outputs from Human Proofread. The human mask serves as ground truth for evaluation. This companion test addresses model selection. The official four-source identification task is separate.</li>
+<li>Randomize the frame order and the three candidate positions independently. Show one contrast-stretched SEM and three color overlays at about 198 × 132 pixels per panel. Use 17 contact sheets, ten frames per sheet except the last. Green indicates lamella, gold GIS, blue vacuum, red defect and uncolored pixels background.</li>
+<li>Codex acted as a vision-language model (VLM) in a single conversation. For each frame it selected one candidate and recorded a short visual observation about continuity, openings, film geometry or other visible evidence. No score was presented on the sheets. There was no abstention, second pass or fitting on the picks. All 169 decisions were saved before matching them to scores.</li>
+<li>Score each chosen mask against Human Proofread. Average class IoUs across background, GIS, lamella, defect and vacuum, skipping classes absent in both masks. Give each frame equal weight.</li>
+<li>Compare with a training-free rule that minimizes the largest four-connected patch labeled background where both peers agree on one other class. The supervised Extra Trees estimator predicts IoU using image, geometry and peer features from three candidates. Its predictions come from ten grouped folds, with human-reference targets used on training groups. All methods share the same development frames.</li></ol></section>
+<details><summary>Limitations and a stronger follow-up</summary><p>The reviewer could recognize previously discussed scenes. Model names were hidden, but repeated acquisitions and prior examples can influence judgments. Previews and native-resolution algorithm features have different information budgets. The development folds informed previous feature choices. No statistical independence or unseen-test accuracy is claimed.</p><p>A future comparison should use unseen acquisitions, a fresh conversation, a fixed prompt, full-resolution inspection, repeated position permutations and a prespecified rule for abstaining. The current report shares aggregate findings only.</p>
+<p>SHA-256 of the prescoring picks and notes</p><code>BCA46EC8967239826BFAAB28E6347713E960CDE491B7FE03BB9D13F2D5E47B99</code><p>SHA-256 of the randomized order</p><code>719D54F42E44B709788CBC67E7BC58D5AA494C6562A754548F5F1D5BF0651BA1</code></details>
+<footer>SEM data · <a href="https://zenodo.org/records/24786597">Berger and Darrow, hackathon Dataset 3</a> · <a href="https://zenodo.org/records/21804785">Glen et al., original data attribution</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></footer></html>

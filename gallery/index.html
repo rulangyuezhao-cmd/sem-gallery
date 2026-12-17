@@ -5,29 +5,15 @@
 <main>
 <header><b><strong>SEM</strong>　/　DATASET 3</b><nav><a href="../">SEM images</a><a href="#validation">Validation</a><a href="#library">Reports & data</a></nav></header>
 <h1>Who made each mask?</h1><!--sem-start--><style>
-#semScore{background:#102436;color:#eaf3ff;border:1px solid #355166;border-radius:14px;padding:clamp(14px,2vw,26px);margin:18px auto 26px;text-align:left;font:15px/1.48 system-ui;font-variant-numeric:tabular-nums;max-width:min(1150px,92vw);box-sizing:border-box;grid-column:1/-1}
-#semScore .kicker{color:#8dded0;font-weight:650;letter-spacing:.07em;font-size:12px}
-#semScore .board{display:grid;grid-template-columns:1fr 2fr;gap:20px;margin:16px 0}
-#semScore .rates{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:9px}
-#semScore .rates>div{border-top:2px solid #41667b;padding-top:6px;color:#c5d6e7}
-#semScore .rate{font-size:clamp(20px,2vw,28px);font-weight:700;color:#87e6d2}
-#semScore .exact{font:bold 42px/1.3 system-ui;color:#87e6d2;margin:8px 0}
-#semScore details{background:transparent;color:inherit;margin:12px 0 0;padding:0;border:0;overflow:auto}
-#semScore summary{color:#99cbff;cursor:pointer;font:600 15px system-ui}
-#semScore table{display:table;min-width:320px;width:100%;max-width:680px;margin:12px 0;border-collapse:collapse}
-#semScore :is(th,td){background:#162f45;color:#eaf3ff;text-align:center;font:14px system-ui;padding:7px 3px;border:1px solid #355166;position:static}
-#semScore td.hit{background:#176355;font-weight:bold}
-@media(max-width:760px){#semScore .board{grid-template-columns:1fr}#semScore .rates{grid-template-columns:1fr 1fr}}
-</style><div id="semScore" role="region" aria-label="Source assignment benchmark">
-<div class="kicker">CRYOTRUST &nbsp; / &nbsp; FINAL SELECTOR &nbsp; / &nbsp; 169 SEM FRAMES</div>
-<div class="board"><div>Human edit ranked first<div class="exact">92.31%</div>156 of 169 · second on the other 13</div>
-<div>Four masks · 20 grouped folds<div class="rates" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div>All sources correct<div class="rate">75.74%</div>128 / 169</div><div>Human in top two<div class="rate">100%</div>169 / 169</div></div></div></div>
-<div style="border-top:1px solid #41667b;padding-top:12px"><b>Three model masks · 10 grouped folds</b><br>After removing the human edit, the selector chose the best mask on 108/169 frames (63.91%). It came within one mean IoU percentage point on 161/169 (95.27%).</div>
-<details><summary>View the final source confusion matrix</summary><table><caption>Rows show true sources. Columns show predictions.</caption><tr><th>Source</th><th scope="col">Human</th><th scope="col">Model 1</th><th scope="col">Model 2</th><th scope="col">Model 3</th></tr><tr><th scope="row">Human</th><td class="hit">156</td><td>6</td><td>4</td><td>3</td></tr><tr><th scope="row">Model 1</th><td>1</td><td class="hit">141</td><td>9</td><td>18</td></tr><tr><th scope="row">Model 2</th><td>4</td><td>4</td><td class="hit">149</td><td>12</td></tr><tr><th scope="row">Model 3</th><td>8</td><td>18</td><td>7</td><td class="hit">136</td></tr></table>One swap makes the whole frame incorrect. Each frame was held out once with similar images grouped together.</details>
-<div style="margin:16px 0 8px"><b>Final stretch · Why we kept 92.31%</b><br>We compared the top two masks where they disagreed. The extra check recovered frame 0162 in 20 folds (156 → 157 correct), but the gain disappeared in 10 folds (156 → 156). Both splits used the same 169 development frames.</div>
-<a style="color:#99cbff;text-decoration:underline" href="algorithms.png">Open the four algorithm visuals at full size ↗</a>
-<div><a style="color:#99cbff" href="results.html#semScore">Explore the final results and example</a></div></div>
-<div style="font:650 18px/1.4 system-ui;margin:20px 0 10px">Earlier experiments and supporting analyses</div><!--sem-end--><p><a href="vlm.html">Earlier benchmark, persistent swaps and Codex visual review ↗</a></p>
+#semScore{max-width:880px;margin:20px 0 32px;text-align:left;font:normal 17px/1.55 system-ui;letter-spacing:normal}
+#semScore .lead{font:600 clamp(22px,2.4vw,32px)/1.28 system-ui;margin:0 0 22px;color:inherit}
+#semScore .method{font:700 18px/1.5 system-ui;margin:0 0 10px;color:inherit}
+#semScore ol{padding:0 0 0 1.6em;margin:0 0 20px;display:block}
+#semScore li{padding:0 0 0 6px;margin:0 0 10px;display:list-item;list-style:decimal}
+#semScore li::marker{font-weight:700}
+#semScore summary{cursor:pointer}
+#semScore img{display:block;position:static;width:100%;height:auto;margin-top:14px}
+</style><div id="semScore"><p class="lead">CryoTrust ranked the human-edited mask first among four candidates on 156 of 169 SEM images (<strong>92.31%</strong>).</p><h2 class="method">How it works</h2><ol><li>We measured how closely each mask followed image edges, preserved shapes and agreed with the other masks.</li><li>Pairwise logistic regression ranked the four masks, then ridge regression matched the remaining three to their source models.</li><li>When only model outputs were available, an Extra Trees regressor used 96 trees to predict each mask’s overlap with a human edit.</li><li>We kept similar images together during cross-validation, using 20 folds for source identification and 10 for overlap prediction.</li></ol><a href="results.html">View the final matrix and algorithm example →</a></div><!--sem-end--><h2>Earlier experiments</h2><p><a href="vlm.html">Earlier benchmark, persistent swaps and Codex visual review ↗</a></p>
 <div class=tiles>
 <div class=tile><small>Selected mask · mean IoU</small><b>97.06%</b><small>3 models · +1.36 points vs M2</small></div>
 <div class=tile><small>Best model selected</small><b>108 / 169</b><small>160 in the top two</small></div>

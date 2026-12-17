@@ -4,7 +4,15 @@
 *{box-sizing:border-box}body{background:#0b1622;color:#e4edf6;font:16px/1.55 system-ui;margin:3% auto;padding:0 4%;max-width:1120px;font-variant-numeric:tabular-nums}a,strong,summary{color:#7fe6cf}small{color:#adc4da}h1,h2{line-height:1.15}h1{font-size:clamp(30px,5vw,52px)}section,details{padding:18px;background:#16283a;margin:18px 0;border-radius:13px;overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap}td,th{padding:9px;text-align:right;border-bottom:1px solid #34506a}td:first-child,th:first-child{text-align:left}.bar{height:9px;border-radius:6px;background:#334b61;margin:6px 0 15px}.bar i{display:block;height:100%;background:#79dfc7;border-radius:6px}.note{border-left:4px solid #ffc07c;padding-left:14px}summary{cursor:pointer}li{margin:8px 0}</style>
 <nav><a href="index.html">SEM dashboard</a>　 /　 <a href="results.html">Source identification</a></nav>
 <p><small>DATASET 3　 /　 169 SEM FRAMES　 /　 THREE MODEL CANDIDATES</small></p>
-<h1>Can Codex pick the best mask by eye?</h1>
+<h1>SEM quality and source identification</h1>
+<section id="scores"><h2>All four correct · 169 frames</h2>
+<table><tr><th>Outcome</th><th>10 grouped folds</th><th>20 grouped folds</th></tr>
+<tr><td>Every source identified</td><td>116 · 68.64%</td><td><strong>117 · 69.23%</strong></td></tr>
+<tr><td>Proofread source identified</td><td>139 · 82.25%</td><td>140 · 82.84%</td></tr>
+<tr><td>Entire quality order correct</td><td>91 · 53.85%</td><td><strong>87 · 51.48%</strong></td></tr>
+<tr><td>Proofread ranked first by quality</td><td>123 · 72.78%</td><td>122 · 72.19%</td></tr></table>
+<p>The source classifier assigns each identity once. The separate four-candidate Extra Trees quality model scores anonymous masks. A strict ranking win requires the proofread mask first and the three models in exactly the right descending order of mean IoU against that reference. No fitted quality ties occurred. The two split designs reuse the same images.</p>
+<a href="#matrix">20-fold confusion matrix and recurring errors ↓</a></section><h2>Can Codex pick the best mask by eye?</h2>
 <p>Codex selected the highest-IoU model in <strong>81 of 169 frames</strong>. The training-free rule selected it in 90 and the trained selector in 108. The visual review was most useful for describing visible mistakes and identifying questions for a reviewer.</p>
 <p class="note"><strong>Masked review with prior exposure.</strong> Human masks, source names, image IDs and scores were hidden during this pass. The same Codex conversation had already included some examples, scores and reference information. This exploratory run cannot establish independent blind performance.</p>
 <section><h2>Best model selected</h2>
@@ -19,7 +27,7 @@ Trained quality selector · 108/169 · 63.91%<div class=bar><i style="width:63.9
 <p>Loss is the gap in percentage points between the chosen and highest available mean IoU. A high mean IoU can coexist with frequent ranking errors when several masks have similar scores.</p></section>
 <section id="final"><h2>Final development results</h2><p><strong>Keep the trained selector for ranking. Use Codex for review.</strong> We tested replacing the trained pick only when Codex and the missing-region rule agreed on a different candidate. This helped 7 frames and hurt 13. Exact picks fell from 108 to 103 and mean IoU from 97.06% to 97.04%. Losses over five points fell from three to two. That small count does not establish a reliable safety benefit.</p>
 <p>Flagging those 20 disagreements for review instead preserves the automatic predictions. The effect of a reviewer on those cases has not been measured.</p>
-<h2>Which sources still get swapped?</h2>
+<h2 id="matrix">Which sources still get swapped?</h2>
 <p>The selected source classifier adds the vacuum profile to the original geometry and texture features. It got every identity right in 116/169 frames under 10 folds and 117/169 under 20 folds. In the 20-fold run it found the proofread mask in <strong>140/169 (82.84%)</strong> and assigned 547/676 sources correctly. This separate identity experiment uses all four masks.</p>
 <table><tr><th>20 folds · actual ↓</th><th>Human</th><th>Model 1</th><th>Model 2</th><th>Model 3</th></tr><tr><td>Human</td><td>140</td><td>13</td><td>5</td><td>11</td></tr><tr><td>Model 1</td><td>8</td><td>133</td><td>10</td><td>18</td></tr><tr><td>Model 2</td><td>7</td><td>6</td><td>145</td><td>11</td></tr><tr><td>Model 3</td><td>14</td><td>17</td><td>9</td><td>129</td></tr></table>
 <p>Of 52 missed frames, 34 had a single swap, 11 had three errors and 7 had four errors. On 28 frames exactly the same isolated swap recurred under both splits. Model 1 ↔ Model 3 accounted for 11, Human ↔ Model 3 for 7, Model 2 ↔ Model 3 for 4 and the remaining three pairs for 2 each. Broader four-source tests found 22 frames missed by every one of ten variants under both splits.</p>

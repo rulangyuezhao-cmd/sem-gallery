@@ -27,7 +27,7 @@ def predict_quality(x, y, groups, folds):
         model = ExtraTreesRegressor(n_estimators=96, min_samples_leaf=2,
                                     max_features=.8, random_state=18169)
         model.fit(x[train].reshape(-1,x.shape[-1]), y[train].ravel())
-        scores[val] = model.predict(x[val].reshape(-1,x.shape[-1])).reshape(-1,3)
+        scores[val] = model.predict(x[val].reshape(-1,x.shape[-1])).reshape(y[val].shape)
     assert np.isfinite(scores).all()
     return scores
 
@@ -60,7 +60,16 @@ def benchmark(d):
         loss = 100*(y.max(1)-chosen)
         result[k] = dict(best=int((loss==0).sum()),mean_iou_pct=float(100*chosen.mean()),
                          within_one=int((loss<=1).sum()),over_five=int((loss>5).sum()))
+    for n,f in [(10,d['quality_fold']),(20,d['fold20'])]:
+        estimates = predict_quality(d['x4'],d['t4'],groups,f)
+        y4 = d['y4']
+        assert np.all(np.diff(np.sort(y4,axis=1),axis=1)>0)
+        ordered = np.take_along_axis(estimates,np.argsort(-y4,axis=1),axis=1)
+        result[f'quality_order_{n}'] = dict(
+            exact=int((np.diff(ordered,axis=1)<0).all(1).sum()),
+            human_first=int((estimates.argmax(1)==y4.argmax(1)).sum()))
     return result
 
 if __name__=='__main__':
     print(json.dumps(benchmark(np.load(sys.argv[1],allow_pickle=False)),indent=2))
+

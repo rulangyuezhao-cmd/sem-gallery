@@ -100,5 +100,13 @@
     "mean_iou_pct": 97.03741914487449,
     "within_one": 159,
     "over_five": 2
+  },
+  "quality_order_10": {
+    "exact": 91,
+    "human_first": 123
+  },
+  "quality_order_20": {
+    "exact": 87,
+    "human_first": 122
   }
 }

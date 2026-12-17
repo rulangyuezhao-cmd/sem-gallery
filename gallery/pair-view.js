@@ -59,7 +59,7 @@ $('size').onchange=()=>inspectPair(false);
 for(const k of ['detail','diff']) $(k).onclick=()=>$(k).requestFullscreen();
 for(const [key,frame,pair] of [['example1','img_0096',0],['example2','img_0015',1]]){
   $(key).onclick=()=>{
-    $('pair').selectedIndex=pair;
+    $('pair').selectedIndex=pair; $('size').value='256';
     if(id===frame) inspectPair(true); else location.hash=frame;
   };
 }

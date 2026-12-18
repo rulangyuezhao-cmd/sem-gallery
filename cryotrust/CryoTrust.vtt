@@ -1,0 +1,146 @@
+WEBVTT
+
+1
+00:00:00.333 --> 00:00:04.483
+A sheet just fifty to three hundred nanometers thick is being milled.
+
+2
+00:00:04.583 --> 00:00:08.133
+A misplaced boundary can change when polishing stops.
+
+3
+00:00:09.035 --> 00:00:11.710
+We asked what a microscopist would check.
+
+4
+00:00:11.810 --> 00:00:14.060
+Does the outline follow the image?
+
+5
+00:00:14.160 --> 00:00:16.160
+Is the vacuum uniform?
+
+6
+00:00:16.260 --> 00:00:18.385
+Where does the crack meet the coating?
+
+7
+00:00:19.287 --> 00:00:21.862
+Look at the same defect in four masks.
+
+8
+00:00:21.962 --> 00:00:23.962
+D breaks it into pieces.
+
+9
+00:00:24.062 --> 00:00:26.262
+C traces it continuously.
+
+10
+00:00:27.164 --> 00:00:30.589
+Our first rule gave fifty points to boundary evidence,
+
+11
+00:00:30.589 --> 00:00:34.014
+forty to uniform vacuum, and ten to peer agreement.
+
+12
+00:00:34.114 --> 00:00:36.089
+Models can share mistakes.
+
+13
+00:00:36.991 --> 00:00:40.541
+We kept those measurements and learned two separate rankings.
+
+14
+00:00:40.641 --> 00:00:43.591
+One finds a human edit among four masks.
+
+15
+00:00:43.691 --> 00:00:46.941
+The other compares three models without that edit.
+
+16
+00:00:47.843 --> 00:00:50.780
+For the first task, logistic regression learns
+
+17
+00:00:50.780 --> 00:00:53.718
+from differences between human and model features.
+
+18
+00:00:53.818 --> 00:00:56.068
+Each mask gets a weighted score.
+
+19
+00:00:56.970 --> 00:01:01.170
+Strong contrast across disputed edges raises the score here.
+
+20
+00:01:01.270 --> 00:01:04.295
+Large isolated disagreements pull it down.
+
+21
+00:01:05.197 --> 00:01:08.997
+Adding directional measurements recovered fifteen more edits.
+
+22
+00:01:09.097 --> 00:01:11.472
+The full model found a hundred and fifty
+
+23
+00:01:11.472 --> 00:01:13.847
+six of a hundred and sixty nine.
+
+24
+00:01:14.749 --> 00:01:16.624
+On this frame it picked D.
+
+25
+00:01:16.724 --> 00:01:19.474
+The actual human edit, C, came second.
+
+26
+00:01:19.574 --> 00:01:21.949
+Both belong on the review screen.
+
+27
+00:01:22.851 --> 00:01:24.526
+Now set C aside.
+
+28
+00:01:24.626 --> 00:01:28.288
+Ninety six randomized trees use one hundred and
+
+29
+00:01:28.288 --> 00:01:31.951
+sixteen features to predict overlap with the withheld reference.
+
+30
+00:01:32.852 --> 00:01:35.628
+Peer overlap dominates the tree rankings.
+
+31
+00:01:35.728 --> 00:01:41.002
+But adding peer evidence alone slightly lowered selected overlap in our experiment.
+
+32
+00:01:41.904 --> 00:01:47.079
+Relative features brought mean overlap to ninety seven point zero six percent.
+
+33
+00:01:47.179 --> 00:01:50.379
+We picked the best mask on a hundred and eight frames.
+
+34
+00:01:51.281 --> 00:01:53.131
+Here the trees chose A.
+
+35
+00:01:53.231 --> 00:01:55.131
+The reference confirmed it.
+
+36
+00:01:55.231 --> 00:01:59.431
+Before guiding milling, we need independent tests on new instruments.
+

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CryoTrust | Discovery in Focus</title>
+<meta name="description" content="A two-minute walkthrough, report, and reproducible code for ranking cryo-FIB segmentation masks. Microscopy Hackathon 3, Challenge 1.8.">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f8f8;color:#0c2b3d;font:17px/1.55 system-ui,sans-serif}main,header div,footer{max-width:1020px;padding:0 24px;margin:auto}header{background:#0c2839;color:white}header div,nav,.links{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px}header div{justify-content:space-between;padding-block:16px;font-size:14px}header a{color:#99ece0}.eyebrow{font-weight:700;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#01675f;margin:34px 0 8px}h1{margin:4px 0 12px;font-size:clamp(32px,5vw,52px);letter-spacing:-.04em;line-height:1.12}h2{font-size:24px;letter-spacing:-.025em;margin:24px 0 8px}p{margin:0 0 14px}a{color:#00625b;text-underline-offset:4px;font-weight:600}a:focus-visible,button:focus-visible{outline:3px solid #d9781c;outline-offset:4px}video{width:100%;display:block;background:#0c2839;aspect-ratio:16/9;border-radius:10px}figure{margin:20px 0 16px}figcaption,.small{font-size:14px;color:#385366}figcaption{margin-top:8px;display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap}.links{margin:18px 0;gap:10px}.links a,button{padding:10px 15px;border-radius:7px;font:600 15px system-ui;text-decoration:none;border:1px solid #7aa9a7;color:#094f4d;background:white;cursor:pointer}.links a:first-child{background:#00675e;color:white;border-color:#00675e}.links a:hover,button:hover{background:#d3eeea;color:#0c2839}.pair{display:grid;grid-template-columns:1fr 1fr;gap:20px}article{padding:19px;background:white;border-top:4px solid #08786e;border-radius:3px}article+article{border-color:#ad5424}article h3{margin:0 0 8px;font-size:18px}article p{font-size:16px}article strong{font-size:23px;line-height:1.3}details{margin:16px 0}summary{font-weight:650;cursor:pointer}details p{margin-top:12px}footer{padding-block:24px 36px;border-top:1px solid #bdd1d0;font-size:14px;margin-top:32px}section{margin-top:28px}#retry[hidden]{display:none}@media(max-width:680px){.pair{grid-template-columns:1fr;gap:12px}main,header div,footer{padding-inline:16px}body{font-size:16px}.links a{flex:1 1 auto;text-align:center}.eyebrow{margin-top:20px;font-size:11px}}
+</style></head>
+<body><header><div><b>Discovery in Focus</b><nav><a href="../gallery/results.html">Interactive results</a><a href="../">SEM gallery</a></nav></div></header>
+<main><p class="eyebrow">Microscopy Hackathon 3 &nbsp; / &nbsp; Challenge 1.8 &nbsp; / &nbsp; Dataset 3</p>
+<h1>CryoTrust</h1>
+<p>Which mask should a microscopist inspect first? Watch what happens when four masks disagree at the tip of a crack in a cryo-FIB image.</p>
+<div class="links"><a href="CryoTrust.pdf">Read the two-page report</a><a href="https://github.com/rulangyuezhao-cmd/sem-gallery/tree/7e4b4490c43f097257964dcf43cb6f7a2c06a169">Code and README</a><a href="https://github.com/rulangyuezhao-cmd/sem-gallery/archive/7e4b4490c43f097257964dcf43cb6f7a2c06a169.zip">Download source ZIP</a></div>
+<figure id="demo"><video id="film" aria-label="CryoTrust two-minute demonstration" controls playsinline preload="metadata"><track src="CryoTrust.vtt" kind="captions" srclang="en" label="English" default></video>
+<figcaption><span id="state" role="status">Loading the 2-minute film (3 MB)…</span><a id="download" download="CryoTrust.mp4" hidden>Download video</a><a href="CryoTrust.vtt">English captions</a></figcaption>
+<button id="retry" hidden>Retry video</button>
+<noscript>Enable JavaScript for the video player. The report, code and transcript are available directly.</noscript></figure>
+<details><summary>Read the video transcript</summary>
+<p><b>00:00</b> &nbsp;A sheet just fifty to three hundred nanometers thick is being milled. A misplaced boundary can change when polishing stops. We asked what a microscopist would check. Does the outline follow the image?</p><p><b>00:14</b> &nbsp;Is the vacuum uniform? Where does the crack meet the coating? Look at the same defect in four masks. D breaks it into pieces.</p><p><b>00:24</b> &nbsp;C traces it continuously. Our first rule gave fifty points to boundary evidence, forty to uniform vacuum, and ten to peer agreement. Models can share mistakes.</p><p><b>00:36</b> &nbsp;We kept those measurements and learned two separate rankings. One finds a human edit among four masks. The other compares three models without that edit. For the first task, logistic regression learns</p><p><b>00:50</b> &nbsp;from differences between human and model features. Each mask gets a weighted score. Strong contrast across disputed edges raises the score here. Large isolated disagreements pull it down.</p><p><b>01:05</b> &nbsp;Adding directional measurements recovered fifteen more edits. The full model found a hundred and fifty six of a hundred and sixty nine. On this frame it picked D.</p><p><b>01:16</b> &nbsp;The actual human edit, C, came second. Both belong on the review screen. Now set C aside. Ninety six randomized trees use one hundred and</p><p><b>01:28</b> &nbsp;sixteen features to predict overlap with the withheld reference. Peer overlap dominates the tree rankings. But adding peer evidence alone slightly lowered selected overlap in our experiment. Relative features brought mean overlap to ninety seven point zero six percent.</p><p><b>01:47</b> &nbsp;We picked the best mask on a hundred and eight frames. Here the trees chose A. The reference confirmed it. Before guiding milling, we need independent tests on new instruments.</p>
+</details>
+<section><h2>Two ways to rank the masks</h2><div class="pair">
+<article><h3>Four masks including one human edit</h3><p><strong>156/169 (92.31%)</strong><br>We ranked the human edit first in 20-fold grouped validation. On the other 13 images it ranked second.</p><p>On 128 images (75.74%), we also assigned every remaining mask to the correct model.</p></article>
+<article><h3>Three model predictions only</h3><p><strong>108/169 (63.91%)</strong><br>We selected the mask with the greatest overlap with a withheld human edit in 10-fold grouped validation.</p><p>We ranked all three predictions in the correct order on 99 images (58.58%). The selected masks averaged 97.06% mean intersection over union.</p></article>
+</div></section>
+<section><h2>Inspect the evidence</h2><p>Similar images stayed together in 67 groups. These results describe the 169 released images used during development. Testing on independent acquisitions remains open.</p>
+<p><a href="../gallery/results.html">Explore the confusion matrix</a> &nbsp; · &nbsp; <a href="https://github.com/rulangyuezhao-cmd/sem-gallery/tree/7e4b4490c43f097257964dcf43cb6f7a2c06a169/experiments/top_two">Compare frame 0012</a> &nbsp; · &nbsp; <a href="https://github.com/rulangyuezhao-cmd/sem-gallery/blob/7e4b4490c43f097257964dcf43cb6f7a2c06a169/EVALUATION.md#inspect-the-supervised-selector">Replay grouped validation</a></p></section>
+</main><footer><p><b>Discovery in Focus</b> &nbsp; Chelsea Zhao, Lilia Kukovska, Adesh Deshmukh, Nuh Enes Sakallı, Aashritha Narala and Bryson Hedrick.</p><p>Images and overlays adapted from Berger &amp; Darrow, <a href="https://zenodo.org/records/24786597">Dataset 3</a>, under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p></footer>
+<script>
+const video=document.getElementById('film'), statusText=document.getElementById('state'), retry=document.getElementById('retry'), save=document.getElementById('download');
+async function playFilm(){
+ retry.hidden=true;
+ try{
+  const chunks=await Promise.all(Array.from({length:12},async(_,i)=>{
+    const response=await fetch('media/clip-'+i+'.bin');
+    if(!response.ok)throw Error('media');
+    return response.arrayBuffer();
+  }));
+  const movie=new Blob(chunks,{type:'video/mp4'});
+  if(movie.size!==2994195)throw Error('size');
+  if(window.crypto&&crypto.subtle){
+    const digest=await crypto.subtle.digest('SHA-256',await movie.arrayBuffer());
+    const actual=Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('');
+    if(actual!=='ee7fbb349115ae3e61a8dcc7da4e1d560da0fcc04ffc10bbea65ae056194abe0')throw Error('checksum');
+  }
+  const url=URL.createObjectURL(movie);
+  video.src=url; save.href=url; save.hidden=false;
+  statusText.textContent='2:00 · Narrated demo with English captions';
+ }catch(e){statusText.textContent='The video could not load. Retry or open the transcript below.';retry.hidden=false}
+}
+retry.addEventListener('click',playFilm);playFilm();
+</script></body></html>

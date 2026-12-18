@@ -1,4 +1,12 @@
-# When good lamella masks miss defects
+# CryoTrust · Discovery in Focus
+
+**Microscopy Hackathon 3 · Challenge 1.8 · 2D FIB-SEM**
+
+[Two-minute film and results](https://rulangyuezhao-cmd.github.io/sem-gallery/cryotrust/) · [Two-page report](https://rulangyuezhao-cmd.github.io/sem-gallery/cryotrust/CryoTrust.pdf) · [Code and README](https://github.com/rulangyuezhao-cmd/sem-gallery/tree/7e4b4490c43f097257964dcf43cb6f7a2c06a169) · [Source ZIP](https://github.com/rulangyuezhao-cmd/sem-gallery/archive/7e4b4490c43f097257964dcf43cb6f7a2c06a169.zip)
+
+We identified the human edit in 156/169 images with four masks. Given three model masks alone, we picked the highest-overlap prediction in 108/169 images. These grouped validation results cover the released data.
+
+## When good lamella masks miss defects
 
 [Image library](https://rulangyuezhao-cmd.github.io/sem-gallery/reports/library.html) · [VLM review](https://rulangyuezhao-cmd.github.io/sem-gallery/reports/vlm.html) · [Mask leakage](https://rulangyuezhao-cmd.github.io/sem-gallery/reports/leakage.html)
 

@@ -1,41 +1,45 @@
-# When good lamella masks miss defects
+# CryoTrust · Discovery in Focus
 
-[Image library](https://rulangyuezhao-cmd.github.io/sem-gallery/reports/library.html) · [VLM review](https://rulangyuezhao-cmd.github.io/sem-gallery/reports/vlm.html) · [Mask leakage](https://rulangyuezhao-cmd.github.io/sem-gallery/reports/leakage.html)
+Microscopy Hackathon 3 · Challenge 1.8 · Dataset 3
 
-Across 30 frames with annotated defects, the three models averaged **96.5% lamella overlap** but only **67.8% defect overlap**. A small disagreement near an edge can disappear in a whole-lamella score.
+CryoTrust helps a microscopist select a cryo-FIB SEM mask for review. The supervised selector found the human edit in **156/169** images and assigned all four sources correctly in **128/169** images across 20 grouped folds. With three model masks only, it selected the highest-overlap mask on **108/169** images across 10 grouped folds, averaging **97.06% mIoU**. These are development results on the released images.
 
-| img_0067 · thin edge mark | img_0127 · wide opening | img_0054 · clear interior feature |
-|---|---|---|
-| ![Small specimen](stretch/img_0067.png) | ![Opening](stretch/img_0127.png) | ![Dark triangular feature](stretch/img_0054.png) |
-| Compare how far the mark extends up the right edge. | Check where the opening meets the sloping surface. | Compare the outline of the dark feature above the lower band. |
+[Two-page report](https://rulangyuezhao-cmd.github.io/sem-gallery/cryotrust/CryoTrust.pdf) · [Watch the two-minute video](https://rulangyuezhao-cmd.github.io/sem-gallery/cryotrust/) · [Interactive results](https://rulangyuezhao-cmd.github.io/sem-gallery/gallery/results.html)
 
-## Are these the hardest images?
+Start with [the learned selector](PROOFREAD-RANKING.md) for inference. The [offline dashboard](EVALUATION.md#inspect-the-supervised-selector) shows its grouped evaluation alongside the earlier experiments. The live viewer below runs eight image-based methods without the answer key.
 
-It depends on the task. The fixed ranking uses 50% boundary evidence, 40% vacuum evidence and 10% peer agreement. It picked the proofread mask first in **22/30** marked frames versus **87/139** others. In the top two the counts were **26/30** and **119/139** respectively. These are retrospective counts on the development data. An unmarked frame may still be damaged.
+## Run locally
 
-Defect segmentation is more sensitive to size. Mean intersection over union (IoU) was **41.4%** for six frames with at most 0.1 µm² marked and **74.4%** for the other 24. Two annotations contain just one pixel each. Review those separately before interpreting low overlap as severe damage. Each model–frame pair contributes equally. The defect class includes holes and cracks.
+1. Install Python 3.10+ with pip and venv. Obtain the [Dataset 3 release](https://zenodo.org/records/24786597). Place `data.csv` and the extracted `data/` directory in `dataset3/` under this folder. For example, the first TIFF should be reachable at the relative path listed in the first row of the CSV.
+2. Run `python3 demo.py --research-bundle outputs/research`, then `python3 demo.py --bundle outputs/research` from this folder. Use `py demo.py` on Windows. The first launch installs the dependencies in `requirements.txt` and computes the scores. The key is unnecessary for the viewer.
+3. Open [the viewer](http://127.0.0.1:8765/) for the guided tour or start directly with [independent review](http://127.0.0.1:8765/independent) before seeing rankings. See [DEMO.md](DEMO.md) and [INDEPENDENT.md](INDEPENDENT.md). Stop with Ctrl+C.
 
-## Which checks are active?
+## Supervised selection
 
-The condition columns describe **proposed review guidance**. The current ranker has no automatic raw-image condition switch.
+See [PROOFREAD-RANKING.md](PROOFREAD-RANKING.md) for four-candidate proofread
+identification and three-candidate quality ranking. The offline dashboard
+uses aggregate results only. [EVALUATION.md](EVALUATION.md) explains how to
+replay grouped validation with Python 3.11, the extracted images and a
+separately obtained training key. Keep the trained model and key local.
 
-| Criterion | Current evidence | Intact | Damaged | Partially visible |
-|---|---|---|---|---|
-| Lamella symmetry | No dedicated score found | Supporting | Weak | Skip |
-| Rectangularity | No dedicated score found | Supporting | Weak | Skip |
-| Connectivity | Largest component fraction tested | Useful | Check breaks | Check visible region |
-| GIS continuity | Protective film coverage tested. Coverage can hide gaps | If visible | Inspect gaps | Visible film only |
-| Centering | Centroid measured offline | Supporting | Supporting | Weak |
-| Boundary alignment | Active | High | High | Visible edges only |
-| Image intensity | Active through boundary and vacuum terms | High | High | High |
-| Crack identification | Defect masks and shape analysis offline | Inspect | Prioritize | Visible region only |
+## Reproduce the report
 
-For manual review, inspect the SEM first. Record framing and damage separately because both can occur together. Apply the same criteria to all four masks. Flag uncertain regions when a feature reaches the frame edge or the masks disagree locally. The subset below was selected from annotations, so it cannot validate a raw-image detector.
+After building the bundle above, use the complete dataset and a fresh destination.
 
-## Marked frames in montage order
+```sh
+python3 demo.py --bundle outputs/research --grouped --freeze outputs/grouped
+python3 demo.py --bundle outputs/research --check-snapshot outputs/grouped
+.venv-demo/bin/python evaluation_report.py outputs/grouped dataset3/key.csv outputs/grouped-report
+```
 
-Search by number in the image library.
+Only the last command needs the reference. Open `outputs/grouped-report/dashboard.html`. The 118 development images select one of six weighting rules. The other 51 images provide a retrospective grouped check. Earlier work used the same dataset, so independent validation remains open. Follow [EVALUATION.md](EVALUATION.md) for the offline evaluator. Obtain the matching key separately and keep it outside the viewer. The experiment ID depends on source files and library versions. Compare methods on the same run. Selection agreement does not establish pixel accuracy.
 
-0002, 0012, 0015, 0023, 0037, 0040, 0048, 0054, 0066, 0067, 0069, 0077, 0084, 0086, 0096, 0100, 0101, 0102, 0108, 0112, 0120, 0127, 0130, 0132, 0140, 0152, 0155, 0157, 0162, 0166
+Run `.venv-demo/bin/python -m unittest discover` for synthetic tests. For browser checks install `requirements-ci.txt` in the same environment, install Chromium with `python -m playwright install chromium` and run `python -m unittest viewer_smoke` with that interpreter.
 
-Glen et al. · DOI 10.64898/2026.09.20.752565 · Archive 10.5281/zenodo.21804785 · CC BY 4.0
+## Credits
+
+Discovery in Focus · Adesh Deshmukh, Chelsea Zhao, Aashritha Narala, Bryson Hedrick, Lilia Kukovska and Nuh Enes Sakallı.
+
+Data by Berger & Darrow, [Dataset 3 v1](https://zenodo.org/records/24786597), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The viewer scales the grayscale display and adds crops, colored masks and disagreement overlays. This source package excludes the images, reference key and reviewer records.
+
+Application revision `ce055f54bfd1a3fb3413a564c5501338a531a622`. See `source.json` for individual file checksums.
